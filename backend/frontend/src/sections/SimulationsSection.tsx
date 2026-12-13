@@ -15,7 +15,7 @@ const ATTACK_TYPES = [
   'retry',
   'lost_response',
   'partial_failure',
-  'stale_worker_state',
+  'stale_worker',
   'worker_crash',
 ] as const
 
@@ -56,9 +56,9 @@ export function SimulationsSection() {
     try {
       const base = Date.now()
       const events = [
-        { event: 'payment_authorized', occurred_at: new Date(base).toISOString() },
-        { event: 'payment_captured', occurred_at: new Date(base + 1000).toISOString() },
-        { event: 'refund_requested', occurred_at: new Date(base + 2000).toISOString() },
+        { event: 'authorize', occurred_at: new Date(base).toISOString() },
+        { event: 'capture', occurred_at: new Date(base + 1000).toISOString() },
+        { event: 'refund', occurred_at: new Date(base + 2000).toISOString() },
       ]
       const sim = await createSimulation({
         seed,
@@ -76,6 +76,19 @@ export function SimulationsSection() {
     }
   }
 
+  const buildAttackRequest = () => ({
+    attack_type: attackType,
+    target_sequence: targetSequence,
+    retry_count: retryCount,
+    ...(attackType === 'out_of_order'
+      ? { source_sequence: targetSequence === 1 ? 2 : 1 }
+      : {}),
+    ...(attackType === 'delayed' ? { delay_seconds: 5 } : {}),
+    ...(attackType === 'stale_worker'
+      ? { worker_sequence: 1, incoming_sequence: Math.max(2, targetSequence) }
+      : {}),
+  })
+
   const handleRunAttack = async () => {
     if (!simulation) return
     setBusy(true)
@@ -83,11 +96,7 @@ export function SimulationsSection() {
     setMessage('')
     setCounterexample(null)
     try {
-      const res = await executeAttack(simulation.id, {
-        attack_type: attackType,
-        target_sequence: targetSequence,
-        retry_count: retryCount,
-      })
+      const res = await executeAttack(simulation.id, buildAttackRequest())
       setAdversarial(res)
       setMessage(`Injected ${attackType} attack against simulation ${simulation.id.slice(0, 8)}.`)
     } catch (err) {
@@ -103,11 +112,7 @@ export function SimulationsSection() {
     setError('')
     setMessage('')
     try {
-      const res = await shrinkCounterexample(simulation.id, {
-        attack_type: attackType,
-        target_sequence: targetSequence,
-        retry_count: retryCount,
-      })
+      const res = await shrinkCounterexample(simulation.id, buildAttackRequest())
       setCounterexample(res)
       setMessage(
         `Shrunk counterexample from ${res.original_event_count} to ${res.minimized_event_count} events.`,
