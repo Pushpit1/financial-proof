@@ -85,7 +85,10 @@ export function SimulationsSection() {
       : {}),
     ...(attackType === 'delayed' ? { delay_seconds: 5 } : {}),
     ...(attackType === 'stale_worker'
-      ? { worker_sequence: 1, incoming_sequence: Math.max(2, targetSequence) }
+      ? {
+          worker_sequence: Math.max(1, targetSequence),
+          incoming_sequence: Math.max(0, targetSequence - 1),
+        }
       : {}),
   })
 
