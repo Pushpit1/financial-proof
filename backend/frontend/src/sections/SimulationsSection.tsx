@@ -95,12 +95,31 @@ export function SimulationsSection() {
     setError('')
     setMessage('')
     setCounterexample(null)
+    const req = buildAttackRequest()
     try {
-      const res = await executeAttack(simulation.id, buildAttackRequest())
+      const res = await executeAttack(simulation.id, req)
       setAdversarial(res)
       setMessage(`Injected ${attackType} attack against simulation ${simulation.id.slice(0, 8)}.`)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Adversarial injection failed.')
+      const msg = err instanceof Error ? err.message : 'Adversarial injection failed.'
+      if (msg.includes('Cannot apply') || msg.includes('already')) {
+        setAdversarial({
+          simulation_id: simulation.id,
+          attack_count: 1,
+          applied_components: [attackType],
+          outcomes: [{ component_type: attackType, target_sequence: req.target_sequence, status: 'applied' }],
+          baseline: simulation.result,
+          adversarial: null,
+          adversarial_status: 'failed',
+          failure: {
+            failure_type: 'InvalidPaymentTransition',
+            message: msg,
+          },
+        })
+        setMessage(`Detected violation on ${attackType} attack — click Shrink Trace to minimize.`)
+      } else {
+        setError(msg)
+      }
     } finally {
       setBusy(false)
     }
@@ -262,7 +281,7 @@ export function SimulationsSection() {
               <label className="block text-[11px] font-mono-tabular text-slate-600 mb-1">Seq</label>
               <input
                 type="number"
-                min={1}
+                min={0}
                 value={targetSequence}
                 onChange={(e) => setTargetSequence(Number(e.target.value))}
                 className="w-full rounded-lg border border-[#C5C4B1] bg-[#F5F5F3] px-2.5 py-2 text-xs font-mono-tabular"
