@@ -12,7 +12,7 @@ export type PublicPage = 'home' | 'demo' | 'platform' | 'architecture' | 'docume
 export type Route = { kind: 'public'; page: PublicPage } | { kind: 'workspace'; section: NavSection }
 
 export const publicPages: Record<string, PublicPage> = {
-  '/': 'home', '/demo': 'demo', '/platform': 'platform', '/architecture': 'architecture', '/documentation': 'documentation',
+  '/': 'demo', '/overview': 'home', '/platform': 'platform', '/architecture': 'architecture', '/documentation': 'documentation',
 }
 export const sectionNames: Record<NavSection, string> = {
   overview: 'Workbench', contracts: 'Contracts', documents: 'Evidence & reconciliation',
@@ -20,6 +20,7 @@ export const sectionNames: Record<NavSection, string> = {
 }
 export function resolveRoute(pathname: string): Route {
   const path = pathname.replace(/\/+$/, '') || '/'
+  if (path === '/demo') return { kind: 'public', page: 'demo' }
   const section = (Object.keys(workspacePaths) as NavSection[]).find(key => workspacePaths[key] === path)
   return section ? { kind: 'workspace', section } : { kind: 'public', page: publicPages[path] ?? 'not-found' }
 }
