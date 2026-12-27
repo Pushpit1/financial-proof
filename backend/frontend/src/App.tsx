@@ -9,6 +9,8 @@ import { SimulationsSection } from './sections/SimulationsSection'
 import { VerificationProofSection } from './sections/VerificationProofSection'
 import { AnalysisGuardianSection } from './sections/AnalysisGuardianSection'
 import { AuditSettingsSection } from './sections/AuditSettingsSection'
+import { UnderTheHoodView } from './components/UnderTheHoodView'
+import type { UnderTheHoodFeatureId } from './types/ux'
 
 const CUSTOM_SUBJECTS_KEY = 'fp_custom_subjects'
 const DEFAULT_SUBJECTS = ['merchant-settlement-q1']
@@ -27,9 +29,20 @@ function loadCustomSubjects(): string[] {
   }
 }
 
+function sectionToUnderTheHood(sec: NavSection): UnderTheHoodFeatureId {
+  if (sec === 'contracts') return 'payment'
+  if (sec === 'documents') return 'compare'
+  if (sec === 'simulations') return 'failures'
+  if (sec === 'analysis') return 'risk'
+  if (sec === 'verification') return 'report'
+  return 'overview'
+}
+
 export function App() {
   const [view, setView] = useState<'landing' | 'workspace'>('landing')
   const [activeSection, setActiveSection] = useState<NavSection>('overview')
+  const [underTheHoodOpen, setUnderTheHoodOpen] = useState(false)
+  const [underTheHoodFeature, setUnderTheHoodFeature] = useState<UnderTheHoodFeatureId>('overview')
   const [workspaceSubject, setWorkspaceSubject] = useState('merchant-settlement-q1')
   const [customSubjects, setCustomSubjects] = useState<string[]>(loadCustomSubjects)
   const [dbSubjects, setDbSubjects] = useState<SubjectSummary[]>([])
@@ -137,13 +150,17 @@ export function App() {
       systemStatus={systemStatus}
       onEnterWorkspace={(section = 'overview') => {
         setActiveSection(section)
+        setUnderTheHoodOpen(false)
         setView('workspace')
       }}
     />
   ) : (
     <AppShell
       activeSection={activeSection}
-      onSelectSection={setActiveSection}
+      onSelectSection={(sec) => {
+        setActiveSection(sec)
+        setUnderTheHoodOpen(false)
+      }}
       onOpenLanding={() => setView('landing')}
       workspaceSubject={workspaceSubject}
       subjects={subjects}
@@ -151,38 +168,61 @@ export function App() {
       onAddSubject={addSubject}
       onDeleteSubject={deleteSubject}
       systemStatus={systemStatus}
+      underTheHoodOpen={underTheHoodOpen}
+      onToggleUnderTheHood={() => {
+        setUnderTheHoodOpen((prev) => {
+          const next = !prev
+          if (next) {
+            setUnderTheHoodFeature(sectionToUnderTheHood(activeSection))
+          }
+          return next
+        })
+      }}
     >
-      {activeSection === 'overview' && (
-        <OverviewSection
-          workspaceSubject={workspaceSubject}
-          subjects={subjects}
-          onSelectSubject={setWorkspaceSubject}
-          onAddSubject={addSubject}
-          onRemoveSubject={deleteSubject}
-          systemStatus={systemStatus}
-          onRefreshSystem={async () => {
-            await Promise.all([refreshSystem(), refreshSubjects()])
-          }}
-          onNavigate={setActiveSection}
+      <div className={underTheHoodOpen ? 'hidden' : 'block'}>
+        {activeSection === 'overview' && (
+          <OverviewSection
+            workspaceSubject={workspaceSubject}
+            subjects={subjects}
+            onSelectSubject={setWorkspaceSubject}
+            onAddSubject={addSubject}
+            onRemoveSubject={deleteSubject}
+            systemStatus={systemStatus}
+            onRefreshSystem={async () => {
+              await Promise.all([refreshSystem(), refreshSubjects()])
+            }}
+            onNavigate={setActiveSection}
+          />
+        )}
+        {activeSection === 'contracts' && <ContractsSection />}
+        {activeSection === 'documents' && (
+          <DocumentsSection onNavigate={setActiveSection} />
+        )}
+        {activeSection === 'simulations' && <SimulationsSection />}
+        {activeSection === 'verification' && (
+          <VerificationProofSection
+            workspaceSubject={workspaceSubject}
+            subjects={subjects}
+            onSelectSubject={setWorkspaceSubject}
+            onProofChanged={refreshSubjects}
+          />
+        )}
+        {activeSection === 'analysis' && (
+          <AnalysisGuardianSection
+            persistResults={systemStatus?.database === 'connected'}
+          />
+        )}
+        {activeSection === 'audit' && <AuditSettingsSection />}
+      </div>
+
+      {underTheHoodOpen && (
+        <UnderTheHoodView
+          featureId={underTheHoodFeature}
+          onSelectFeature={setUnderTheHoodFeature}
+          onReturnToWorkspace={() => setUnderTheHoodOpen(false)}
+          previousModeLabel="Decision Workbench"
         />
       )}
-      {activeSection === 'contracts' && <ContractsSection />}
-      {activeSection === 'documents' && <DocumentsSection />}
-      {activeSection === 'simulations' && <SimulationsSection />}
-      {activeSection === 'verification' && (
-        <VerificationProofSection
-          workspaceSubject={workspaceSubject}
-          subjects={subjects}
-          onSelectSubject={setWorkspaceSubject}
-          onProofChanged={refreshSubjects}
-        />
-      )}
-      {activeSection === 'analysis' && (
-        <AnalysisGuardianSection
-          persistResults={systemStatus?.database === 'connected'}
-        />
-      )}
-      {activeSection === 'audit' && <AuditSettingsSection />}
     </AppShell>
   )
 }

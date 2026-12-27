@@ -179,6 +179,41 @@ export function OverviewSection({
         />
       </div>
 
+      {/* Workbench Flow — Where to Begin */}
+      <section className="bg-white border border-[#C5C4B1] rounded-xl p-4 distill-card">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-200">
+          <span className="text-[11px] font-mono-tabular font-bold text-[#191919]">
+            WORKBENCH FLOW · WHERE TO BEGIN
+          </span>
+          <span className="text-[11px] text-slate-500">
+            Jump into any module directly or follow the verification sequence left to right
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+          {[
+            { sec: 'contracts' as NavSection, code: '2.0', title: 'Financial Contracts', hint: 'Compile & evaluate rules' },
+            { sec: 'documents' as NavSection, code: '3.0', title: 'Documents & Recon', hint: 'Ingest files & diff ledgers' },
+            { sec: 'simulations' as NavSection, code: '4.0', title: 'Simulations & Attacks', hint: 'Replay faults & shrink traces' },
+            { sec: 'verification' as NavSection, code: '5.0', title: 'Proof & Reports', hint: 'Link evidence & export' },
+            { sec: 'analysis' as NavSection, code: '6.0', title: 'Blast Radius & Guardian', hint: 'Measure risk & enforce gate' },
+          ].map((item) => (
+            <button
+              key={item.sec}
+              type="button"
+              onClick={() => onNavigate(item.sec)}
+              className="text-left p-3 rounded-lg bg-[#F5F5F3] border border-[#C5C4B1] hover:border-[#191919] hover:bg-white transition cursor-pointer"
+            >
+              <div className="flex items-center justify-between font-mono-tabular text-[10px] text-[#FF6170] font-bold">
+                <span>SEC {item.code}</span>
+                <span className="text-[#191919]/50">→</span>
+              </div>
+              <div className="font-semibold text-[#191919] mt-0.5">{item.title}</div>
+              <div className="text-[11px] text-slate-600 mt-0.5">{item.hint}</div>
+            </button>
+          ))}
+        </div>
+      </section>
+
       {/* Multi-Subject Management Strip */}
       <section className="bg-white border border-[#C5C4B1] rounded-xl p-5 distill-card space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">

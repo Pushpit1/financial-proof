@@ -12,6 +12,7 @@ import {
   Home,
   Plus,
   Trash2,
+  Code2,
 } from 'lucide-react'
 import type { SubjectSummary, SystemStatus } from '../api/platform'
 import { StatusBadge } from './StatusBadge'
@@ -50,6 +51,8 @@ interface AppShellProps {
   onAddSubject: (subject: string) => void
   onDeleteSubject: (subject: string) => Promise<void>
   systemStatus: SystemStatus | null
+  underTheHoodOpen: boolean
+  onToggleUnderTheHood: () => void
   children: React.ReactNode
 }
 
@@ -63,6 +66,8 @@ export function AppShell({
   onAddSubject,
   onDeleteSubject,
   systemStatus,
+  underTheHoodOpen,
+  onToggleUnderTheHood,
   children,
 }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -268,6 +273,19 @@ export function AppShell({
               </span>
             )}
             <StatusBadge value={systemStatus?.database === 'connected' ? 'connected' : 'unreachable'} />
+            <button
+              type="button"
+              onClick={onToggleUnderTheHood}
+              title="Inspect source code, API flow, and engineering decisions for the active module"
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-medium cursor-pointer transition ${
+                underTheHoodOpen
+                  ? 'bg-[#191919] text-white border-[#191919]'
+                  : 'bg-white text-[#191919] border-[#C5C4B1] hover:border-[#191919]'
+              }`}
+            >
+              <Code2 className={`w-3.5 h-3.5 ${underTheHoodOpen ? 'text-[#FF6170]' : 'text-[#191919]/70'}`} />
+              <span>Under the Hood</span>
+            </button>
           </div>
         </header>
 
