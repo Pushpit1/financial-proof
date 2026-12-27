@@ -1,5 +1,7 @@
 # Financial Proof
 
+> **Redesigned website edition.** Original project: [Pushpit1/financial-proof](https://github.com/Pushpit1/financial-proof), source revision `bd22dd9efcdaa3493014345ad71ddbf51afb5f47`. See [REDESIGN.md](REDESIGN.md) for the updated routes, setup, validation, and limitations. For the guided verification demo and updated setup, see [RELEASE_NOTES.md](RELEASE_NOTES.md). The original technical README follows. Historical results and deployment references below describe the upstream project, not a newly verified deployment.
+
 Financial Proof is a deterministic financial correctness and verification platform designed to answer a practical question:
 
 > ‎ Can a financial rule be proven safe before a failure becomes a financial loss?‎ 

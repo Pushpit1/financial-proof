@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from 'react'
-import { Download, FileUp, GitCompare, ShieldAlert } from 'lucide-react'
+import { FileUp, GitCompare, ShieldAlert } from 'lucide-react'
 import {
   platformApi,
   type DocumentItem,
   type DocumentUploadResponse,
   type ReconciliationResponse,
 } from '../api/platform'
-import type { NavSection } from '../components/AppShell'
-import { MarginProofCard } from '../components/MarginProofCard'
 import { SectionHeader } from '../components/SectionHeader'
 import { StatusBadge } from '../components/StatusBadge'
 
@@ -48,21 +46,7 @@ txn_1001,1250.00,USD,captured
 txn_1002,800.50,USD,captured
 txn_1004,199.00,USD,captured`
 
-function downloadSampleCsv(filename: string, content: string) {
-  const blob = new Blob([content], { type: 'text/csv' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.click()
-  URL.revokeObjectURL(url)
-}
-
-interface DocumentsSectionProps {
-  onNavigate?: (section: NavSection) => void
-}
-
-export function DocumentsSection({ onNavigate }: DocumentsSectionProps = {}) {
+export function DocumentsSection() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [proofId, setProofId] = useState('')
   const [uploadResult, setUploadResult] = useState<DocumentUploadResponse | null>(null)
@@ -145,13 +129,9 @@ export function DocumentsSection({ onNavigate }: DocumentsSectionProps = {}) {
   return (
     <div className="space-y-6">
       <SectionHeader
-        eyebrow="Section 3.0 // Cryptographic Evidence & Reconciliation"
-        title={
-          <>
-            Document Ingestion &amp; Ledger Delta (<span className="math-var">ΔL</span>)
-          </>
-        }
-        description="Ingest signed evidence files with SHA-256 checksum deduplication, extract exact Decimal ledger rows, and reconcile against provider settlements."
+        eyebrow=""
+        title="Evidence and reconciliation"
+        description="Upload synthetic evidence, inspect checksums, and compare ledger records."
       />
 
       {error && (
@@ -168,10 +148,10 @@ export function DocumentsSection({ onNavigate }: DocumentsSectionProps = {}) {
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         <form
           onSubmit={handleUpload}
-          className="lg:col-span-5 bg-white border border-[#C5C4B1] rounded-xl p-5 distill-card space-y-4"
+          className="lg:col-span-6 min-w-0 bg-white border border-[#D5DFD8] rounded-xl p-5 distill-card space-y-4"
         >
-          <div className="flex items-center gap-2 text-xs font-mono-tabular font-bold text-[#191919] pb-2.5 border-b border-slate-200">
-            <FileUp className="w-4 h-4 text-[#FF6170]" />
+          <div className="flex items-center gap-2 text-xs font-mono-tabular font-bold text-[#142C2A] pb-2.5 border-b border-slate-200">
+            <FileUp className="w-4 h-4 text-[#B3DDC6]" />
             <span>EVIDENCE UPLOAD &amp; EXTRACTION</span>
           </div>
           <div>
@@ -182,7 +162,7 @@ export function DocumentsSection({ onNavigate }: DocumentsSectionProps = {}) {
               type="file"
               accept=".csv,.json,.txt,.pdf"
               onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
-              className="block w-full text-xs text-slate-700 file:mr-3 file:rounded file:border file:border-[#C5C4B1] file:bg-[#F5F5F3] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-[#191919] hover:file:bg-slate-100"
+              className="block w-full text-xs text-slate-700 file:mr-3 file:rounded file:border file:border-[#D5DFD8] file:bg-[#F6F8F5] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-[#142C2A] hover:file:bg-slate-100"
             />
           </div>
           <div>
@@ -194,22 +174,22 @@ export function DocumentsSection({ onNavigate }: DocumentsSectionProps = {}) {
               value={proofId}
               onChange={(e) => setProofId(e.target.value)}
               placeholder="UUID of existing FinancialProof"
-              className="w-full rounded-lg border border-[#C5C4B1] bg-[#F5F5F3] px-3 py-2 text-xs font-mono-tabular focus:outline-none focus:border-[#191919]"
+              className="w-full rounded-lg border border-[#D5DFD8] bg-[#F6F8F5] px-3 py-2 text-xs font-mono-tabular focus:outline-none focus:border-[#142C2A]"
             />
           </div>
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-md bg-[#191919] px-4 py-2 text-xs font-medium text-white hover:bg-[#2D2D2D] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-md bg-[#142C2A] px-4 py-2 text-xs font-medium text-white hover:bg-[#24564A] disabled:opacity-50"
           >
             <FileUp className="w-3.5 h-3.5" />
             {busy ? 'Uploading...' : 'Ingest & Extract'}
           </button>
 
           {uploadResult && (
-            <div className="rounded-lg border border-[#C5C4B1] bg-[#F5F5F3] p-4 space-y-3">
+            <div className="rounded-lg border border-[#D5DFD8] bg-[#F6F8F5] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold font-mono-tabular text-[#191919]">
+                <span className="text-xs font-bold font-mono-tabular text-[#142C2A]">
                   {uploadResult.filename}
                 </span>
                 <div className="flex items-center gap-2">
@@ -224,13 +204,13 @@ export function DocumentsSection({ onNavigate }: DocumentsSectionProps = {}) {
               <dl className="grid grid-cols-2 gap-2 text-xs font-mono-tabular">
                 <div>
                   <dt className="text-slate-500">Extracted Rows</dt>
-                  <dd className="font-bold text-[#191919]">
+                  <dd className="font-bold text-[#142C2A]">
                     {uploadResult.extracted_row_count}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-slate-500">Total Amount</dt>
-                  <dd className="font-bold text-[#191919]">
+                  <dd className="font-bold text-[#142C2A]">
                     {uploadResult.total_amount}
                   </dd>
                 </div>
@@ -252,42 +232,7 @@ export function DocumentsSection({ onNavigate }: DocumentsSectionProps = {}) {
                 </ul>
               )}
               {uploadResult.extracted_rows.length > 0 && (
-                <>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const csv = [
-                          'reference,amount,currency,status',
-                          ...uploadResult.extracted_rows.map(
-                            (r) => `${r.reference || `row_${r.row_index}`},${r.amount},${r.currency},${r.status || 'captured'}`,
-                          ),
-                        ].join('\n')
-                        setInternalCsv(csv)
-                        setMessage(`Loaded ${uploadResult.extracted_rows.length} rows into Internal Ledger CSV.`)
-                      }}
-                      className="px-2.5 py-1 rounded border border-[#C5C4B1] bg-white hover:border-[#191919] text-[11px] font-medium cursor-pointer"
-                    >
-                      Use as Internal CSV
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const csv = [
-                          'reference,amount,currency,status',
-                          ...uploadResult.extracted_rows.map(
-                            (r) => `${r.reference || `row_${r.row_index}`},${r.amount},${r.currency},${r.status || 'captured'}`,
-                          ),
-                        ].join('\n')
-                        setProviderCsv(csv)
-                        setMessage(`Loaded ${uploadResult.extracted_rows.length} rows into Provider Settlement CSV.`)
-                      }}
-                      className="px-2.5 py-1 rounded border border-[#C5C4B1] bg-white hover:border-[#191919] text-[11px] font-medium cursor-pointer"
-                    >
-                      Use as Provider CSV
-                    </button>
-                  </div>
-                  <div className="overflow-x-auto">
+                <div className="overflow-x-auto">
                   <table className="w-full text-xs font-mono-tabular">
                     <thead>
                       <tr className="border-b border-slate-200 text-left text-slate-500">
@@ -311,7 +256,6 @@ export function DocumentsSection({ onNavigate }: DocumentsSectionProps = {}) {
                     </tbody>
                   </table>
                 </div>
-                </>
               )}
             </div>
           )}
@@ -319,28 +263,12 @@ export function DocumentsSection({ onNavigate }: DocumentsSectionProps = {}) {
 
         <form
           onSubmit={handleReconcile}
-          className="lg:col-span-4 bg-white border border-[#C5C4B1] rounded-xl p-5 distill-card space-y-4"
+          className="lg:col-span-6 min-w-0 bg-white border border-[#D5DFD8] rounded-xl p-5 distill-card space-y-4"
         >
-          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
-            <div className="flex items-center gap-2 text-xs font-mono-tabular font-bold text-[#191919]">
-              <GitCompare className="w-4 h-4 text-[#FF6170]" />
-              <span>DETERMINISTIC RECONCILIATION</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                downloadSampleCsv('internal_ledger_sample.csv', DEFAULT_INTERNAL_CSV)
-                downloadSampleCsv('provider_settlement_sample.csv', DEFAULT_PROVIDER_CSV)
-              }}
-              className="inline-flex items-center gap-1 text-[11px] text-[#191919]/75 hover:text-[#191919] underline cursor-pointer"
-            >
-              <Download className="w-3 h-3" />
-              Sample CSVs
-            </button>
+          <div className="flex items-center gap-2 text-xs font-mono-tabular font-bold text-[#142C2A] pb-2.5 border-b border-slate-200">
+            <GitCompare className="w-4 h-4 text-[#B3DDC6]" />
+            <span>DETERMINISTIC RECONCILIATION</span>
           </div>
-          <p className="text-[11px] text-slate-600">
-            Required columns: <code className="font-mono-tabular">reference, amount, currency, status</code>
-          </p>
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">
               Internal Ledger CSV
@@ -349,7 +277,7 @@ export function DocumentsSection({ onNavigate }: DocumentsSectionProps = {}) {
               rows={4}
               value={internalCsv}
               onChange={(e) => setInternalCsv(e.target.value)}
-              className="w-full rounded-lg border border-[#C5C4B1] bg-[#F5F5F3] px-3 py-2 text-xs font-mono-tabular focus:outline-none focus:border-[#191919]"
+              className="w-full rounded-lg border border-[#D5DFD8] bg-[#F6F8F5] px-3 py-2 text-xs font-mono-tabular focus:outline-none focus:border-[#142C2A]"
             />
           </div>
           <div>
@@ -360,20 +288,20 @@ export function DocumentsSection({ onNavigate }: DocumentsSectionProps = {}) {
               rows={4}
               value={providerCsv}
               onChange={(e) => setProviderCsv(e.target.value)}
-              className="w-full rounded-lg border border-[#C5C4B1] bg-[#F5F5F3] px-3 py-2 text-xs font-mono-tabular focus:outline-none focus:border-[#191919]"
+              className="w-full rounded-lg border border-[#D5DFD8] bg-[#F6F8F5] px-3 py-2 text-xs font-mono-tabular focus:outline-none focus:border-[#142C2A]"
             />
           </div>
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-md bg-[#191919] px-4 py-2 text-xs font-medium text-white hover:bg-[#2D2D2D] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-md bg-[#142C2A] px-4 py-2 text-xs font-medium text-white hover:bg-[#24564A] disabled:opacity-50"
           >
             <GitCompare className="w-3.5 h-3.5" />
             {busy ? 'Reconciling...' : 'Run Reconciliation'}
           </button>
 
           {reconResult && (
-            <div className="rounded-lg border border-[#C5C4B1] bg-[#F5F5F3] p-4 space-y-3">
+            <div className="rounded-lg border border-[#D5DFD8] bg-[#F6F8F5] p-4 space-y-3">
               <div className="grid grid-cols-3 gap-2 text-xs font-mono-tabular">
                 <div>
                   <span className="text-slate-500 block">Matched</span>
@@ -389,7 +317,7 @@ export function DocumentsSection({ onNavigate }: DocumentsSectionProps = {}) {
                 </div>
                 <div>
                   <span className="text-slate-500 block">Exposure</span>
-                  <span className="text-sm font-bold text-[#191919]">
+                  <span className="text-sm font-bold text-[#142C2A]">
                     {reconResult.total_exposure}
                   </span>
                 </div>
@@ -408,12 +336,7 @@ export function DocumentsSection({ onNavigate }: DocumentsSectionProps = {}) {
                     <tbody>
                       {reconResult.discrepancies.map((d, i) => (
                         <tr key={i} className="border-b border-slate-100">
-                          <td className="py-1 pr-2 font-bold text-rose-700">
-                            <div>{d.reference}</div>
-                            <div className="text-[10px] font-normal text-slate-500">
-                              {d.discrepancy_type.replace(/_/g, ' ')}
-                            </div>
-                          </td>
+                          <td className="py-1 pr-2 font-bold text-rose-700">{d.reference}</td>
                           <td className="py-1 pr-2">{d.expected}</td>
                           <td className="py-1 pr-2">{d.actual}</td>
                           <td className="py-1 font-bold">{d.exposure}</td>
@@ -423,45 +346,14 @@ export function DocumentsSection({ onNavigate }: DocumentsSectionProps = {}) {
                   </table>
                 </div>
               )}
-              {onNavigate && (
-                <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-200">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('analysis')}
-                    className="px-2.5 py-1 rounded border border-[#C5C4B1] bg-white hover:border-[#191919] text-[11px] font-medium cursor-pointer"
-                  >
-                    Analyze Exposure (6.0) →
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('verification')}
-                    className="px-2.5 py-1 rounded border border-[#C5C4B1] bg-white hover:border-[#191919] text-[11px] font-medium cursor-pointer"
-                  >
-                    Build Proof (5.0) →
-                  </button>
-                </div>
-              )}
             </div>
           )}
         </form>
 
-        <aside className="lg:col-span-3">
-          <MarginProofCard
-            sectionCode="SEC. 3.0"
-            axiomLines={
-              <>
-                <div>ΔL = Σ Internal − Σ Provider</div>
-                <div className="text-emerald-300">Digest: SHA-256 Deduplicated</div>
-                <div className="text-amber-300">Max Upload: 5.0 MB Allowlist</div>
-              </>
-            }
-            note="Uploads neutralize path traversal and reject unallowlisted extensions before exact Decimal extraction."
-          />
-        </aside>
       </div>
 
-      <div className="bg-white border border-[#C5C4B1] rounded-xl p-5 distill-card">
-        <h3 className="text-xs font-mono-tabular font-bold text-[#191919] mb-3">
+      <div className="bg-white border border-[#D5DFD8] rounded-xl p-5 distill-card">
+        <h3 className="text-xs font-mono-tabular font-bold text-[#142C2A] mb-3">
           PERSISTED EVIDENCE RECORDS ({documents.length})
         </h3>
         {documents.length === 0 ? (
@@ -483,7 +375,7 @@ export function DocumentsSection({ onNavigate }: DocumentsSectionProps = {}) {
               <tbody>
                 {documents.map((doc) => (
                   <tr key={doc.id} className="border-b border-slate-100">
-                    <td className="py-2 pr-3 font-medium text-[#191919]">{doc.source_name}</td>
+                    <td className="py-2 pr-3 font-medium text-[#142C2A]">{doc.source_name}</td>
                     <td className="py-2 pr-3 font-mono-tabular">{doc.evidence_type}</td>
                     <td className="py-2 pr-3">
                       <StatusBadge value={doc.status} />

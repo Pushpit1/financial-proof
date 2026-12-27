@@ -59,3 +59,21 @@ jobs:
 
       - name: Tests
         run: pytest -q --cov=app --cov-report=term-missing
+
+  frontend:
+    name: Frontend build and routes
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: backend/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

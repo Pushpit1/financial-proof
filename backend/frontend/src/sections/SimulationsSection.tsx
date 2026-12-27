@@ -4,8 +4,8 @@ import { createSimulation, executeAttack, listSimulations } from '../api/simulat
 import { shrinkCounterexample } from '../api/counterexamples'
 import type { AdversarialSimulation, Simulation } from '../types/simulation'
 import type { Counterexample } from '../types/counterexample'
-import { MarginProofCard } from '../components/MarginProofCard'
 import { SectionHeader } from '../components/SectionHeader'
+import { PaymentStateExplorer } from '../components/PaymentStateExplorer'
 import { StatusBadge } from '../components/StatusBadge'
 
 const ATTACK_TYPES = [
@@ -149,14 +149,12 @@ export function SimulationsSection() {
   return (
     <div className="space-y-6">
       <SectionHeader
-        eyebrow="Section 4.0 // State Machine Replay & Counterexample Shrinking"
-        title={
-          <>
-            Adversarial Fault Injection (<span className="math-var">|Trace<sub>min</sub>| ≤ |Trace<sub>0</sub>|</span>)
-          </>
-        }
-        description="Execute deterministic payment state transitions, inject race/duplicate/crash faults, and shrink failing traces into minimal reproducible witnesses."
+        eyebrow=""
+        title="Payment simulations"
+        description="Replay payment events, introduce modeled faults and reduce failing traces."
       />
+
+      <PaymentStateExplorer/>
 
       {error && (
         <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
@@ -172,10 +170,10 @@ export function SimulationsSection() {
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         <form
           onSubmit={handleRunSimulation}
-          className="lg:col-span-5 bg-white border border-[#C5C4B1] rounded-xl p-5 distill-card space-y-4"
+          className="lg:col-span-6 min-w-0 bg-white border border-[#D5DFD8] rounded-xl p-5 distill-card space-y-4"
         >
-          <div className="flex items-center gap-2 text-xs font-mono-tabular font-bold text-[#191919] pb-2.5 border-b border-slate-200">
-            <Play className="w-4 h-4 text-[#FF6170]" />
+          <div className="flex items-center gap-2 text-xs font-mono-tabular font-bold text-[#142C2A] pb-2.5 border-b border-slate-200">
+            <Play className="w-4 h-4 text-[#B3DDC6]" />
             <span>1. DETERMINISTIC BASELINE SIMULATION</span>
           </div>
           <div className="grid grid-cols-3 gap-3">
@@ -185,7 +183,7 @@ export function SimulationsSection() {
                 type="number"
                 value={seed}
                 onChange={(e) => setSeed(Number(e.target.value))}
-                className="w-full rounded-lg border border-[#C5C4B1] bg-[#F5F5F3] px-3 py-2 text-xs font-mono-tabular"
+                className="w-full rounded-lg border border-[#D5DFD8] bg-[#F6F8F5] px-3 py-2 text-xs font-mono-tabular"
               />
             </div>
             <div>
@@ -196,7 +194,7 @@ export function SimulationsSection() {
                 type="number"
                 value={amountMinor}
                 onChange={(e) => setAmountMinor(Number(e.target.value))}
-                className="w-full rounded-lg border border-[#C5C4B1] bg-[#F5F5F3] px-3 py-2 text-xs font-mono-tabular"
+                className="w-full rounded-lg border border-[#D5DFD8] bg-[#F6F8F5] px-3 py-2 text-xs font-mono-tabular"
               />
             </div>
             <div>
@@ -206,23 +204,23 @@ export function SimulationsSection() {
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value.toUpperCase())}
                 maxLength={3}
-                className="w-full rounded-lg border border-[#C5C4B1] bg-[#F5F5F3] px-3 py-2 text-xs font-mono-tabular"
+                className="w-full rounded-lg border border-[#D5DFD8] bg-[#F6F8F5] px-3 py-2 text-xs font-mono-tabular"
               />
             </div>
           </div>
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-md bg-[#191919] px-4 py-2 text-xs font-medium text-white hover:bg-[#2D2D2D] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-md bg-[#142C2A] px-4 py-2 text-xs font-medium text-white hover:bg-[#24564A] disabled:opacity-50"
           >
             <Play className="w-3.5 h-3.5" />
             {busy ? 'Running...' : 'Run Simulation'}
           </button>
 
           {simulation && (
-            <div className="rounded-lg border border-[#C5C4B1] bg-[#F5F5F3] p-4 space-y-2 text-xs">
+            <div className="rounded-lg border border-[#D5DFD8] bg-[#F6F8F5] p-4 space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="font-mono-tabular font-bold text-[#191919]">
+                <span className="font-mono-tabular font-bold text-[#142C2A]">
                   {simulation.id.slice(0, 12)}...
                 </span>
                 <StatusBadge value={simulation.result.final_payment_state} />
@@ -260,8 +258,8 @@ export function SimulationsSection() {
           )}
         </form>
 
-        <div className="lg:col-span-4 bg-white border border-[#C5C4B1] rounded-xl p-5 distill-card space-y-4">
-          <div className="flex items-center gap-2 text-xs font-mono-tabular font-bold text-[#191919] pb-2.5 border-b border-slate-200">
+        <div className="lg:col-span-6 min-w-0 bg-white border border-[#D5DFD8] rounded-xl p-5 distill-card space-y-4">
+          <div className="flex items-center gap-2 text-xs font-mono-tabular font-bold text-[#142C2A] pb-2.5 border-b border-slate-200">
             <Zap className="w-4 h-4 text-amber-600" />
             <span>2. FAULT INJECTION &amp; SHRINKING</span>
           </div>
@@ -271,7 +269,7 @@ export function SimulationsSection() {
               <select
                 value={attackType}
                 onChange={(e) => setAttackType(e.target.value)}
-                className="w-full rounded-lg border border-[#C5C4B1] bg-[#F5F5F3] px-2 py-2 text-xs font-mono-tabular"
+                className="w-full rounded-lg border border-[#D5DFD8] bg-[#F6F8F5] px-2 py-2 text-xs font-mono-tabular"
               >
                 {ATTACK_TYPES.map((type) => (
                   <option key={type} value={type}>
@@ -287,7 +285,7 @@ export function SimulationsSection() {
                 min={0}
                 value={targetSequence}
                 onChange={(e) => setTargetSequence(Number(e.target.value))}
-                className="w-full rounded-lg border border-[#C5C4B1] bg-[#F5F5F3] px-2.5 py-2 text-xs font-mono-tabular"
+                className="w-full rounded-lg border border-[#D5DFD8] bg-[#F6F8F5] px-2.5 py-2 text-xs font-mono-tabular"
               />
             </div>
             <div>
@@ -297,7 +295,7 @@ export function SimulationsSection() {
                 min={1}
                 value={retryCount}
                 onChange={(e) => setRetryCount(Number(e.target.value))}
-                className="w-full rounded-lg border border-[#C5C4B1] bg-[#F5F5F3] px-2.5 py-2 text-xs font-mono-tabular"
+                className="w-full rounded-lg border border-[#D5DFD8] bg-[#F6F8F5] px-2.5 py-2 text-xs font-mono-tabular"
               />
             </div>
           </div>
@@ -307,7 +305,7 @@ export function SimulationsSection() {
               type="button"
               disabled={!simulation || busy}
               onClick={() => void handleRunAttack()}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#191919] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#2D2D2D] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#142C2A] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#24564A] disabled:opacity-50"
             >
               <Bug className="w-3.5 h-3.5" />
               Inject Attack
@@ -316,7 +314,7 @@ export function SimulationsSection() {
               type="button"
               disabled={!simulation || busy}
               onClick={() => void handleShrink()}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#C5C4B1] bg-white px-3.5 py-2 text-xs font-medium text-[#191919] hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#D5DFD8] bg-white px-3.5 py-2 text-xs font-medium text-[#142C2A] hover:bg-slate-50 disabled:opacity-50"
             >
               <Minimize2 className="w-3.5 h-3.5" />
               Shrink Trace
@@ -324,9 +322,9 @@ export function SimulationsSection() {
           </div>
 
           {adversarial && (
-            <div className="rounded-lg border border-[#C5C4B1] bg-[#F5F5F3] p-3.5 space-y-2 text-xs font-mono-tabular">
+            <div className="rounded-lg border border-[#D5DFD8] bg-[#F6F8F5] p-3.5 space-y-2 text-xs font-mono-tabular">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-[#191919]">ADVERSARIAL RESULT</span>
+                <span className="font-bold text-[#142C2A]">ADVERSARIAL RESULT</span>
                 <StatusBadge value={adversarial.failure ? 'failed' : 'passed'} />
               </div>
               <p className="text-slate-700">
@@ -355,24 +353,11 @@ export function SimulationsSection() {
           )}
         </div>
 
-        <aside className="lg:col-span-3">
-          <MarginProofCard
-            sectionCode="SEC. 4.0"
-            axiomLines={
-              <>
-                <div>Attack ∈ 8 Fault Vectors</div>
-                <div className="text-emerald-300">Replay: 100% Seeded</div>
-                <div className="text-amber-300">Witness: Minimal Sequence</div>
-              </>
-            }
-            note="Baseline and adversarial state-machine simulation runs deterministically in memory from the supplied seed."
-          />
-        </aside>
       </div>
 
       {recentSimulations.length > 0 && (
-        <div className="bg-white border border-[#C5C4B1] rounded-xl p-5 distill-card">
-          <h3 className="text-xs font-mono-tabular font-bold text-[#191919] mb-3">
+        <div className="bg-white border border-[#D5DFD8] rounded-xl p-5 distill-card">
+          <h3 className="text-xs font-mono-tabular font-bold text-[#142C2A] mb-3">
             SESSION SIMULATIONS ({recentSimulations.length})
           </h3>
           <div className="overflow-x-auto">
@@ -401,7 +386,7 @@ export function SimulationsSection() {
                       <button
                         type="button"
                         onClick={() => setSimulation(s)}
-                        className="text-[#191919] font-medium hover:underline"
+                        className="text-[#142C2A] font-medium hover:underline"
                       >
                         Load into injector
                       </button>

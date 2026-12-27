@@ -21,6 +21,7 @@ from app.api.routes.financial_simulation import (
     router as financial_simulation_router,
 )
 from app.api.routes.guardian import router as guardian_router
+from app.api.routes.guided_demo import router as guided_demo_router
 from app.api.routes.health import router as health_router
 from app.api.routes.razorpay_webhook import router as razorpay_webhook_router
 from app.api.routes.verification import router as verification_router
@@ -45,3 +46,4 @@ api_router.include_router(guardian_router)
 api_router.include_router(documents_router)
 api_router.include_router(razorpay_webhook_router)
 api_router.include_router(demo_router)
+api_router.include_router(guided_demo_router)

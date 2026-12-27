@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { History, RefreshCw } from 'lucide-react'
 import { platformApi, type AuditEvent } from '../api/platform'
-import { MarginProofCard } from '../components/MarginProofCard'
 import { SectionHeader } from '../components/SectionHeader'
 import { StatusBadge } from '../components/StatusBadge'
 
@@ -33,15 +32,15 @@ export function AuditSettingsSection() {
   return (
     <div className="space-y-6">
       <SectionHeader
-        eyebrow="Section 7.0 // Fail-Closed Security & Audit Governance"
-        title="Unified Audit Stream"
-        description="Inspect persisted contracts, simulations, Guardian gates, proof evaluations, and evidence events from PostgreSQL."
+        eyebrow=""
+        title="Audit and settings"
+        description="Review recorded activity and backend connection status."
         rightSlot={
           <button
             type="button"
             onClick={() => void refreshAll()}
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-md border border-[#C5C4B1] bg-white px-3.5 py-2 text-xs font-medium text-[#191919] hover:bg-slate-50 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-md border border-[#D5DFD8] bg-white px-3.5 py-2 text-xs font-medium text-[#142C2A] hover:bg-slate-50 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} />
             Refresh
@@ -56,11 +55,11 @@ export function AuditSettingsSection() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-12 items-start">
-        <div className="lg:col-span-9">
-          <div className="bg-white border border-[#C5C4B1] rounded-xl p-5 distill-card space-y-4">
+        <div className="lg:col-span-12 min-w-0">
+          <div className="bg-white border border-[#D5DFD8] rounded-xl p-5 distill-card space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-200">
-              <div className="flex items-center gap-2 text-xs font-mono-tabular font-bold text-[#191919]">
-                <History className="w-4 h-4 text-[#FF6170]" />
+              <div className="flex items-center gap-2 text-xs font-mono-tabular font-bold text-[#142C2A]">
+                <History className="w-4 h-4 text-[#B3DDC6]" />
                 <span>UNIFIED AUDIT STREAM ({events.length})</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -74,8 +73,8 @@ export function AuditSettingsSection() {
                     }}
                     className={`rounded px-2.5 py-1 text-xs font-mono-tabular border cursor-pointer ${
                       category === cat
-                        ? 'bg-[#191919] text-white border-[#191919]'
-                        : 'bg-[#F5F5F3] text-[#191919] border-[#C5C4B1] hover:bg-slate-100'
+                        ? 'bg-[#142C2A] text-white border-[#142C2A]'
+                        : 'bg-[#F6F8F5] text-[#142C2A] border-[#D5DFD8] hover:bg-slate-100'
                     }`}
                   >
                     {cat || 'all'}
@@ -106,7 +105,7 @@ export function AuditSettingsSection() {
                           <StatusBadge value={ev.category} />
                         </td>
                         <td className="py-2 pr-3 font-mono-tabular">{ev.action}</td>
-                        <td className="py-2 pr-3 text-[#191919]">{ev.summary}</td>
+                        <td className="py-2 pr-3 text-[#142C2A]">{ev.summary}</td>
                         <td className="py-2 font-mono-tabular text-slate-500">{ev.created_at}</td>
                       </tr>
                     ))}
@@ -117,20 +116,6 @@ export function AuditSettingsSection() {
           </div>
         </div>
 
-        <aside className="lg:col-span-3">
-          <MarginProofCard
-            sectionCode="SEC. 7.0"
-            badge="verified"
-            axiomLines={
-              <>
-                <div>Audit: Append-Only Trace</div>
-                <div className="text-emerald-300">CSP / X-Frame: DENY</div>
-                <div className="text-amber-300">Secrets: Server-Side Only</div>
-              </>
-            }
-            note="All contract compilations, evidence hashes, proof evaluations, and Guardian gates write immutable PostgreSQL audit records."
-          />
-        </aside>
       </div>
     </div>
   )

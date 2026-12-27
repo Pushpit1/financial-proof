@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { platformApi, type SubjectSummary, type SystemStatus } from './api/platform'
 import { AppShell, type NavSection } from './components/AppShell'
-import { LandingView } from './sections/LandingView'
+import { SitePages } from './components/SitePages'
+import { resolveRoute, routeTitle, workspacePaths } from './routes'
 import { OverviewSection } from './sections/OverviewSection'
 import { ContractsSection } from './sections/ContractsSection'
 import { DocumentsSection } from './sections/DocumentsSection'
@@ -9,8 +10,6 @@ import { SimulationsSection } from './sections/SimulationsSection'
 import { VerificationProofSection } from './sections/VerificationProofSection'
 import { AnalysisGuardianSection } from './sections/AnalysisGuardianSection'
 import { AuditSettingsSection } from './sections/AuditSettingsSection'
-import { UnderTheHoodView } from './components/UnderTheHoodView'
-import type { UnderTheHoodFeatureId } from './types/ux'
 
 const CUSTOM_SUBJECTS_KEY = 'fp_custom_subjects'
 const DEFAULT_SUBJECTS = ['merchant-settlement-q1']
@@ -29,20 +28,37 @@ function loadCustomSubjects(): string[] {
   }
 }
 
-function sectionToUnderTheHood(sec: NavSection): UnderTheHoodFeatureId {
-  if (sec === 'contracts') return 'payment'
-  if (sec === 'documents') return 'compare'
-  if (sec === 'simulations') return 'failures'
-  if (sec === 'analysis') return 'risk'
-  if (sec === 'verification') return 'report'
-  return 'overview'
-}
-
 export function App() {
-  const [view, setView] = useState<'landing' | 'workspace'>('landing')
-  const [activeSection, setActiveSection] = useState<NavSection>('overview')
-  const [underTheHoodOpen, setUnderTheHoodOpen] = useState(false)
-  const [underTheHoodFeature, setUnderTheHoodFeature] = useState<UnderTheHoodFeatureId>('overview')
+  const [path, setPath] = useState(window.location.pathname)
+  const route = resolveRoute(path)
+  const activeSection = route.kind === 'workspace' ? route.section : 'overview'
+  const navigate = useCallback((to: string) => {
+    if (window.location.pathname !== to) {
+      window.history.pushState(null, '', to)
+      setPath(to)
+      window.scrollTo(0, 0)
+    }
+  }, [])
+  const setActiveSection = useCallback((section: NavSection) => navigate(workspacePaths[section]), [navigate])
+  useEffect(() => {
+    const onPop = () => setPath(window.location.pathname)
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return
+      const target = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[data-route]') : null
+      if (!target || target.origin !== window.location.origin || target.target || target.hasAttribute('download')) return
+      event.preventDefault()
+      navigate(target.pathname)
+    }
+    window.addEventListener('popstate', onPop)
+    document.addEventListener('click', onClick)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      document.removeEventListener('click', onClick)
+    }
+  }, [navigate])
+  useEffect(() => {
+    document.title = routeTitle(resolveRoute(path)) + ' | Financial Proof'
+  }, [path])
   const [workspaceSubject, setWorkspaceSubject] = useState('merchant-settlement-q1')
   const [customSubjects, setCustomSubjects] = useState<string[]>(loadCustomSubjects)
   const [dbSubjects, setDbSubjects] = useState<SubjectSummary[]>([])
@@ -67,9 +83,11 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    void refreshSystem()
-    void refreshSubjects()
-  }, [refreshSystem, refreshSubjects])
+    if (resolveRoute(path).kind === 'workspace') {
+      void refreshSystem()
+      void refreshSubjects()
+    }
+  }, [refreshSystem, refreshSubjects, path])
 
   const subjects = useMemo<SubjectSummary[]>(() => {
     const byName = new Map<string, SubjectSummary>()
@@ -145,84 +163,48 @@ export function App() {
     [workspaceSubject, dbSubjects, customSubjects],
   )
 
-  return view === 'landing' ? (
-    <LandingView
-      systemStatus={systemStatus}
-      onEnterWorkspace={(section = 'overview') => {
-        setActiveSection(section)
-        setUnderTheHoodOpen(false)
-        setView('workspace')
-      }}
-    />
+  return route.kind === 'public' ? (
+    <SitePages key={path} page={route.page} />
   ) : (
     <AppShell
       activeSection={activeSection}
-      onSelectSection={(sec) => {
-        setActiveSection(sec)
-        setUnderTheHoodOpen(false)
-      }}
-      onOpenLanding={() => setView('landing')}
+      onSelectSection={setActiveSection}
+      onOpenLanding={() => navigate('/')}
       workspaceSubject={workspaceSubject}
       subjects={subjects}
       onChangeSubject={setWorkspaceSubject}
       onAddSubject={addSubject}
       onDeleteSubject={deleteSubject}
       systemStatus={systemStatus}
-      underTheHoodOpen={underTheHoodOpen}
-      onToggleUnderTheHood={() => {
-        setUnderTheHoodOpen((prev) => {
-          const next = !prev
-          if (next) {
-            setUnderTheHoodFeature(sectionToUnderTheHood(activeSection))
-          }
-          return next
-        })
-      }}
     >
-      <div className={underTheHoodOpen ? 'hidden' : 'block'}>
-        {activeSection === 'overview' && (
-          <OverviewSection
-            workspaceSubject={workspaceSubject}
-            subjects={subjects}
-            onSelectSubject={setWorkspaceSubject}
-            onAddSubject={addSubject}
-            onRemoveSubject={deleteSubject}
-            systemStatus={systemStatus}
-            onRefreshSystem={async () => {
-              await Promise.all([refreshSystem(), refreshSubjects()])
-            }}
-            onNavigate={setActiveSection}
-          />
-        )}
-        {activeSection === 'contracts' && <ContractsSection />}
-        {activeSection === 'documents' && (
-          <DocumentsSection onNavigate={setActiveSection} />
-        )}
-        {activeSection === 'simulations' && <SimulationsSection />}
-        {activeSection === 'verification' && (
-          <VerificationProofSection
-            workspaceSubject={workspaceSubject}
-            subjects={subjects}
-            onSelectSubject={setWorkspaceSubject}
-            onProofChanged={refreshSubjects}
-          />
-        )}
-        {activeSection === 'analysis' && (
-          <AnalysisGuardianSection
-            persistResults={systemStatus?.database === 'connected'}
-          />
-        )}
-        {activeSection === 'audit' && <AuditSettingsSection />}
-      </div>
-
-      {underTheHoodOpen && (
-        <UnderTheHoodView
-          featureId={underTheHoodFeature}
-          onSelectFeature={setUnderTheHoodFeature}
-          onReturnToWorkspace={() => setUnderTheHoodOpen(false)}
-          previousModeLabel="Decision Workbench"
+      {activeSection === 'overview' && (
+        <OverviewSection
+          workspaceSubject={workspaceSubject}
+          subjects={subjects}
+          systemStatus={systemStatus}
+          onRefreshSystem={async () => {
+            await Promise.all([refreshSystem(), refreshSubjects()])
+          }}
+          onNavigate={setActiveSection}
         />
       )}
+      {activeSection === 'contracts' && <ContractsSection />}
+      {activeSection === 'documents' && <DocumentsSection />}
+      {activeSection === 'simulations' && <SimulationsSection />}
+      {activeSection === 'verification' && (
+        <VerificationProofSection
+          workspaceSubject={workspaceSubject}
+          subjects={subjects}
+          onSelectSubject={setWorkspaceSubject}
+          onProofChanged={refreshSubjects}
+        />
+      )}
+      {activeSection === 'analysis' && (
+        <AnalysisGuardianSection
+          persistResults={systemStatus?.database === 'connected'}
+        />
+      )}
+      {activeSection === 'audit' && <AuditSettingsSection />}
     </AppShell>
   )
 }
